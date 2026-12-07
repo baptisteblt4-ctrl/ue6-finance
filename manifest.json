@@ -1,0 +1,2 @@
+{"name":"UE6 Finance d'entreprise","short_name":"UE6 Finance","description":"Fiche de révision DCG UE6 : roue, cours, rédaction, quiz et calculatrice","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#ffffff","theme_color":"#ff4f7b","lang":"fr",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
