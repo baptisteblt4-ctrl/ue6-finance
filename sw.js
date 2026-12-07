@@ -1,4 +1,4 @@
-const V="dcg-v2",FILES=["./","index.html","content.js","ue2a.js","ue2b.js","ue3a.js","ue3b.js","manifest.json","icon-192.png","icon-512.png","apple-touch-icon.png"];
+const V="dcg-v3",FILES=["./","index.html","ue6.js","ue2.js","ue3.js","manifest.json","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;

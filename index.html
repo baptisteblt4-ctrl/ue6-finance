@@ -83,6 +83,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 .tr select.g{border:2px solid var(--ok);background:#d8f8ea;color:#05331e}.tr select.b{border:2px solid var(--ko);background:#ffe0e8;color:#4a0716}
 .tr .e{line-height:1.5;font-size:15px;margin-top:6px}.tr .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.4;margin-top:8px}
 .ph{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;margin:10px 0}.ph h4{font-size:19px;color:var(--c)}.ph p{margin:6px 0;font-size:15.5px;background:var(--soft);border-radius:10px;padding:6px 10px}
+.tb{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}
+.legend span small.pw{color:var(--ink);font-size:13px;margin-top:2px}.legend small.pw b{color:#f59f00;letter-spacing:1px}.legend small.pw u{text-decoration:none;background:#2f9e44;color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px;font-size:12px}
+.prio{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0}.prio td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.prio td:first-child{color:#f59f00;white-space:nowrap}
 .pg{background:#ffe7ee;color:#6d1030;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}
 </style>
 
@@ -126,7 +129,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
  <div id="fin" class="fin hide"><label for="ft">Outil</label><select id="ft"></select><div id="ff"></div><div class="r" id="fr"></div></div>
 </div>
 
-<script src="content.js"></script><script src="ue2a.js"></script><script src="ue2b.js"></script><script src="ue3a.js"></script><script src="ue3b.js"></script>
+<script src="ue6.js"></script><script src="ue2.js"></script><script src="ue3.js"></script>
 <script>{
 const $=s=>document.querySelector(s),KEY="ue6-roue-v1";
 const LAW={f:"Les règles clés",cas:"Cas pratique",mod:"Réponse modèle (syllogisme)",redac:"cas pratiques",trous:"Choisis le bon mot dans chaque case, puis vérifie : ce sont les tournures attendues dans la réponse à un cas pratique."};
@@ -134,13 +137,13 @@ const LAWPLAN=["Toujours suivre le syllogisme : faits qualifiés, problème juri
 const LAWMOD="<b>Majeure</b> « Selon l'article L. 1331-2 du Code du travail, les sanctions pécuniaires sont interdites. » → <b>Mineure</b> « En l'espèce, l'employeur retient 50 € sur le salaire pour des retards. » → <b>Conclusion</b> « Par conséquent, cette sanction est illicite ; il peut prononcer un avertissement. »";
 const MATS=[
  {id:"ue6",code:"UE6",titre:"Finance d'entreprise",couleur:"#ff4f7b",ch:UE6.ch,lab:{f:"Les formules",cas:"Cas concret",mod:"Commentaire modèle",redac:"commentaires",trous:"Choisis le bon mot dans chaque case, puis vérifie. Ce sont les tournures que les correcteurs attendent."},
-  exam:{infos:[["Épreuve","écrit de 3 heures"],["Sujet","1 dossier de diagnostic financier + 2 dossiers sur les autres parties du programme"],["Matériel","calculatrice autonome, pas de document"],["Volume","150 h de cours · 14 ECTS"],["Le secret","les commentaires et analyses comptent autant que les calculs"]],
+  exam:{infos:[["Épreuve","écrit de 3 heures"],["Sujet","1 dossier de diagnostic financier + 2 dossiers sur les autres parties du programme"],["Matériel","calculatrice autonome, pas de document"],["Le secret","les commentaires et analyses comptent autant que les calculs"]],
   plan:["Chaque chiffre calculé doit être commenté : constat, cause, conséquence, piste.","Toujours comparer : deux années, une norme (3-4 ans, gearing 1…), le secteur.","Utiliser le vocabulaire : équilibre financier, autonomie, dégradation, effet de levier, création de valeur.","Répondre à la question posée dans une conclusion claire (oui/non + pourquoi).","Justifier tous les calculs, poser la formule avant le résultat.","Gérer son temps : environ 1 h 15 pour le diagnostic, 50 min par autre dossier, 10 min de relecture."],
-  modt:"Le modèle en 4 temps",mod:"<b>Constat</b> « Le BFR passe de 250 à 390 k€ (+56 %) » → <b>Cause</b> « en raison de l'allongement du délai clients » → <b>Conséquence</b> « la trésorerie devient négative » → <b>Piste</b> « une politique de relance ou l'affacturage permettrait… »"}},
- {id:"ue2",code:"UE2",titre:"Droit des sociétés",couleur:"#3d6bff",ch:UE2.ch,lab:LAW,
-  exam:{infos:[["Épreuve","écrit de 3 heures"],["Sujet","situations pratiques à résoudre, avec souvent une question de cours ou l'étude d'un document"],["Matériel","aucun document autorisé"],["Volume","150 h de cours"],["Le secret","identifier la forme de la société avant d'appliquer une règle"]],plan:LAWPLAN,modt:"Le syllogisme en 3 temps",mod:LAWMOD}},
+  prog:["Session 2027 : nouveau programme (arrêté du 4 août 2025), 8 thèmes.","Les comptes analysés suivent le nouveau PCG 2025 : cessions et quote-part de subventions en résultat d'exploitation.","Nouveautés : BFR normatif, diagnostic ESG, investissement durable, taux réel, marchés et financements verts.","Retirés : effets escomptés non échus, avenir incertain ou risqué, couverture des risques de change et de taux, calcul du risque d'un portefeuille.","Le tableau des flux et le plan de trésorerie s'analysent ; leur construction complète n'est plus exigée."],modt:"Le modèle en 4 temps",mod:"<b>Constat</b> « Le BFR passe de 250 à 390 k€ (+56 %) » → <b>Cause</b> « en raison de l'allongement du délai clients » → <b>Conséquence</b> « la trésorerie devient négative » → <b>Piste</b> « une politique de relance ou l'affacturage permettrait… »"}},
+ {id:"ue2",code:"UE2",titre:"Droit des affaires",couleur:"#3d6bff",ch:UE2.ch,lab:LAW,
+  exam:{infos:[["Épreuve","écrit de 3 heures"],["Sujet","situations pratiques à résoudre, avec souvent une question de cours ou l'étude d'un document"],["Matériel","aucun document autorisé"],["Le secret","identifier la forme de la société avant d'appliquer une règle"]],prog:["Session 2027 : l'UE2 devient « Droit des affaires » (arrêté du 4 août 2025).","Nouveau : fonds de commerce et bail commercial, procédure pénale et infractions de droit commun (abus de confiance, escroquerie, faux, recel).","Retirés : procédures collectives (prévention, sauvegarde, redressement, liquidation judiciaire), GIE, GEIE, SCA.","Ni les numéros d'articles ni le montant des peines ne sont exigés en droit pénal."],plan:LAWPLAN,modt:"Le syllogisme en 3 temps",mod:LAWMOD}},
  {id:"ue3",code:"UE3",titre:"Droit social",couleur:"#14b88a",ch:UE3.ch,lab:LAW,
-  exam:{infos:[["Épreuve","écrit de 3 heures, coefficient 1"],["Sujet","situations pratiques (la majorité des points), une question et l'étude d'un document"],["Matériel","aucun document autorisé"],["Volume","150 h de cours"],["Le secret","la méthode du cas pratique et les mécanismes de base valent plus que l'étalage de connaissances"]],plan:LAWPLAN,modt:"Le syllogisme en 3 temps",mod:LAWMOD}}];
+  exam:{infos:[["Épreuve","écrit de 3 heures, coefficient 1"],["Sujet","situations pratiques (la majorité des points), une question et l'étude d'un document"],["Matériel","aucun document autorisé"],["Le secret","la méthode du cas pratique et les mécanismes de base valent plus que l'étalage de connaissances"]],prog:["Session 2027 : nouveau programme (arrêté du 4 août 2025).","Bien présents : épargne salariale (participation, intéressement, PEE, PERECO), formation et CPF, forfaits, travail de nuit, activité partielle, surveillance des salariés, transfert des contrats, maladie professionnelle.","Les pouvoirs de l'employeur et les acteurs collectifs restent les thèmes qui rapportent le plus.","Calculs détaillés (congés payés, réserve de participation) : seul le principe est attendu."],plan:LAWPLAN,modt:"Le syllogisme en 3 temps",mod:LAWMOD}}];
 let M=MATS[0],CH=M.ch;
 let S={done:{},seen:{},fail:{}};try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.done)S=x}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -164,13 +167,13 @@ function home(){$("#chap").classList.add("hide");$("#mats").classList.add("hide"
   w+=`<g class="s${now?" now":""}${i==justUnlocked?" unl":""}" tabindex="0" role="button" data-i="${i}" aria-label="${c.titre}${u?"":" (verrouillé)"}">
   <path d="M200 200L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${u?c.couleur:"#c9ccd8"}" stroke="var(--bg)" stroke-width="6"/>
   <text x="${tx}" y="${ty-6}" text-anchor="middle" font-size="34" fill="#fff">${c.n}</text>
-  <text x="${tx}" y="${ty+18}" text-anchor="middle" font-size="${N>5?14:16}" fill="#fff">${c.court||c.titre}</text>`;
+  <text x="${tx}" y="${ty+18}" text-anchor="middle" font-size="${N>7?12.5:N>5?14:16}" fill="#fff">${c.court||c.titre}</text>`;
   if(!u)w+=`<g transform="translate(${tx-11} ${ty+28})"><rect x="0" y="10" width="22" height="17" rx="4" fill="#fff"/><path d="M5 10V6a6 6 0 0 1 12 0v4" fill="none" stroke="#fff" stroke-width="3"/></g>`;
   if(d)w+=`<circle cx="${tx}" cy="${ty+42}" r="14" fill="#fff"/><path d="M${tx-6} ${ty+42}l4 4 8-8" fill="none" stroke="${c.couleur}" stroke-width="3.5" stroke-linecap="round"/>`;
   w+=`</g>`});
  w+=`<circle cx="200" cy="200" r="64" fill="var(--bg)"/><text x="200" y="196" text-anchor="middle" font-size="30" style="fill:var(--ink)">${M.code}</text><text x="200" y="220" text-anchor="middle" font-size="14" style="fill:var(--mut);font-family:Nunito">choisis une part</text>`;
  $("#wheel").innerHTML=w;justUnlocked=-1;
- $("#legend").innerHTML=CH.map((c,i)=>{const u=unlocked(i),d=S.done[c.id];return `<button data-i="${i}"><i style="background:${u?c.couleur:"#c9ccd8"}">${c.n}</i><span>${c.titre}<small>${c.sous}</small></span><em>${d?"Validé":u?"À faire":"Verrouillé"}</em></button>`}).join("")}
+ $("#legend").innerHTML=CH.map((c,i)=>{const u=unlocked(i),d=S.done[c.id];return `<button data-i="${i}"><i style="background:${u?c.couleur:"#c9ccd8"}">${c.n}</i><span>${c.titre}<small>${c.sous}</small><small class="pw"><b>${"★".repeat(c.prio||1)}${"☆".repeat(3-(c.prio||1))}</b> ${c.poids||""}${c.nouveau?' <u>nouveau 2027</u>':""}</small></span><em>${d?"Validé":u?"À faire":"Verrouillé"}</em></button>`}).join("")}
 function pick(i){if(!unlocked(i)){toast(`Termine d'abord « ${CH[i-1].titre} » sans faute pour ouvrir ce chapitre.`);return}openChap(i)}
 $("#wheel").addEventListener("click",e=>{const g=e.target.closest(".s");if(g)pick(+g.dataset.i)});
 $("#wheel").addEventListener("keydown",e=>{const g=e.target.closest(".s");if(g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();pick(+g.dataset.i)}});
@@ -178,7 +181,7 @@ $("#legend").addEventListener("click",e=>{const b=e.target.closest("button");if(
 /* ---------- CHAPITRE ---------- */
 let C,ci,step="cours",li=0,sub="trous",Q=null;
 function openChap(i){ci=i;C=CH[i];li=0;step="cours";sub="trous";Q=null;const ch=$("#chap");ch.style.setProperty("--c",C.couleur);
- $("#home").classList.add("hide");ch.classList.remove("hide");$("#ct").innerHTML=`<small>Chapitre ${C.n}</small>${C.titre}`;render()}
+ $("#home").classList.add("hide");ch.classList.remove("hide");$("#ct").innerHTML=`<small>Chapitre ${C.n} · ${"★".repeat(C.prio||1)} ${C.poids||""}</small>${C.titre}`;render()}
 $("#back").onclick=()=>{if(Q&&Q.on&&!confirmLeave())return;home()};
 function confirmLeave(){Q=null;return true}
 const allSeen=()=>seenOf(C).length>=C.lecons.length;
@@ -198,11 +201,12 @@ function render(){
   <span class="ret">À retenir : ${L.r}</span></article>
   <div class="nav"><button class="btn ghost" data-go="-1" ${li?"":"disabled"}>← Leçon précédente</button><button class="btn" data-go="1">${li<C.lecons.length-1?"Leçon suivante →":"Passer à la rédaction →"}</button></div>`}
  else if(step=="redac"){
-  v.innerHTML=`<div class="sub"><button data-sub="trous" class="${sub=="trous"?"on":""}">Phrases à compléter</button><button data-sub="banque" class="${sub=="banque"?"on":""}">Banque de phrases</button><button data-sub="pieges" class="${sub=="pieges"?"on":""}">Les pièges</button></div><div id="sv"></div>
+  v.innerHTML=`<div class="sub"><button data-sub="trous" class="${sub=="trous"?"on":""}">Phrases à compléter</button><button data-sub="banque" class="${sub=="banque"?"on":""}">Banque de phrases</button><button data-sub="pieges" class="${sub=="pieges"?"on":""}">Les pièges</button><button data-sub="tombe" class="${sub=="tombe"?"on":""}">Déjà tombé</button></div><div id="sv"></div>
   <div class="nav"><button class="btn ghost" data-step="cours">← Le cours</button><button class="btn" data-step="quiz">Aller au quiz →</button></div>`;
   const sv=$("#sv");
   if(sub=="trous")sv.innerHTML=`<p style="margin:0 0 4px;color:var(--mut)">${M.lab.trous}</p>`+C.trous.map((t,k)=>`<div class="tr" data-k="${k}">${t.t.replace(/\[(\d)\]/g,(m,j)=>`<select data-j="${j}" aria-label="Case ${+j+1}"><option value="">choisir…</option>${shuffle(t.c[j].map((o,x)=>[o,x])).map(([o,x])=>`<option value="${x}">${o}</option>`).join("")}</select>`)}<div class="row"><button class="btn" data-chk="${k}">Vérifier</button><span class="res"></span></div><div class="e hide">${t.e}</div></div>`).join("");
   else if(sub=="banque")sv.innerHTML=C.phrases.map(p=>`<div class="ph"><h4>${p.s}</h4>${p.p.map(x=>`<p>${x}</p>`).join("")}</div>`).join("");
+  else if(sub=="tombe")sv.innerHTML=`<p style="margin:0 0 4px;color:var(--mut)">Ce que les sujets officiels ont demandé sur ce thème (sessions 2022 à 2026). Poids moyen : <b>${C.poids||"?"}</b>.</p>`+(C.tombe||[]).map(t=>`<div class="tb">${t}</div>`).join("")+`<p style="font-size:13px;color:var(--mut)">Un thème déjà tombé peut revenir sous un autre angle : entraîne-toi sur les annales.</p>`;
   else sv.innerHTML=C.pieges.map(p=>`<div class="pg">${p}</div>`).join("")}
  else quizView()}
 function go(s){if(s=="quiz"&&!allSeen()){toast(`Lis d'abord les ${C.lecons.length} leçons (${seenOf(C).length} lues).`);return}step=s;render();scrollTo(0,0)}
@@ -240,7 +244,7 @@ function win(){const first=!S.done[C.id];S.done[C.id]=true;delete S.fail[C.id];s
 function render2(){$("#s3").textContent="validé"}
 function confetti(){const c=$("#conf"),cols=CH.map(x=>x.couleur).concat("#ffd43b");let h="";for(let k=0;k<70;k++)h+=`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${Math.random()*.6}s"></i>`;c.innerHTML=h;setTimeout(()=>c.innerHTML="",3200)}
 /* ---------- EXAMEN ---------- */
-$("#openExam").onclick=()=>{$("#modal").innerHTML=`<h2>${M.code} : l'examen et la méthode</h2><h3>Le format</h3><div class="kv">${M.exam.infos.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join("")}</div><h3>Les règles d'or de la rédaction</h3><ol>${M.exam.plan.map(x=>`<li>${x}</li>`).join("")}</ol><h3>${M.exam.modt}</h3><p>${M.exam.mod}</p><p style="font-size:13px;color:var(--mut)">Fiche de synthèse : vérifie avec ton manuel et les annales officielles.</p><button class="btn" id="cls">Fermer</button>`;$("#ov").classList.remove("hide");$("#cls").focus()};
+$("#openExam").onclick=()=>{$("#modal").innerHTML=`<h2>${M.code} : l'examen et la méthode</h2><h3>Le format</h3><div class="kv">${M.exam.infos.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join("")}</div><h3>Où sont les points (sujets 2022 à 2026)</h3><table class="prio">${[...CH].sort((a,b)=>(b.prio||0)-(a.prio||0)).map(c=>`<tr><td>${"★".repeat(c.prio||1)}</td><td><b>${c.titre}</b><br>${c.poids||""}</td></tr>`).join("")}</table><p style="font-size:13px;color:var(--mut)">Moyennes estimées à partir des barèmes des 5 derniers sujets, ramenées aux chapitres du programme 2027.</p><h3>Programme 2027</h3><ul>${M.exam.prog.map(x=>`<li>${x}</li>`).join("")}</ul><h3>Les règles d'or de la rédaction</h3><ol>${M.exam.plan.map(x=>`<li>${x}</li>`).join("")}</ol><h3>${M.exam.modt}</h3><p>${M.exam.mod}</p><p style="font-size:13px;color:var(--mut)">Fiche de synthèse : vérifie avec ton manuel et les annales officielles.</p><button class="btn" id="cls">Fermer</button>`;$("#ov").classList.remove("hide");$("#cls").focus()};
 $("#ov").addEventListener("click",e=>{if(e.target.id=="ov"||e.target.id=="cls"||e.target.dataset.close)$("#ov").classList.add("hide")});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){$("#ov").classList.add("hide")}});
 $("#reset").onclick=()=>{$("#modal").innerHTML=`<h2>Recommencer ${M.code} ?</h2><p>La roue de « ${M.titre} » sera de nouveau verrouillée et ta progression dans cette matière effacée. Les autres matières ne bougent pas.</p><div class="nav"><button class="btn ghost" data-close="1">Annuler</button><button class="btn" style="--c:#ff4f7b" id="doreset">Oui, recommencer</button></div>`;$("#ov").classList.remove("hide");
