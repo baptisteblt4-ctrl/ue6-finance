@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: joyeux, encourageant, une copine qui explique simplement
-   IDEA: un cahier bonbon dont la roue est le centre : on y revient toujours, chaque part se déverrouille au sans-faute
+   IDEA: un cahier bonbon dont la roue est le centre : on y revient toujours, chaque part a sa note sur 20
    PICTURE: trois matières en cartes, puis la roue colorée de la matière, cadenas sur les parts fermées
    COLOUR/TYPE: blanc + 5 couleurs vives (orange, rose, vert, bleu, violet) · Baloo 2 + Nunito
    LAYOUT: écrans successifs (roue → chapitre en 3 étapes → retour roue), calculatrice flottante */
@@ -45,7 +45,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 <div id="mats" class="wrap">
  <div class="top"><h1><small>DCG · mes révisions</small>Choisis ta matière</h1></div>
  <div class="mats" id="matlist"></div>
- <p style="color:var(--mut);font-size:14px;margin-top:18px">Chaque matière a sa roue : un chapitre s'ouvre quand le précédent est réussi sans faute. Ta progression est gardée sur cet appareil.</p>
+ <p style="color:var(--mut);font-size:14px;margin-top:18px">Chaque matière a sa roue : tous les chapitres sont ouverts, chaque quiz te donne une note sur 20. Ta progression est gardée sur cet appareil.</p>
 </div>
 <div id="home" class="wrap hide">
  <div class="top"><button class="btn ghost" id="toMats" aria-label="Retour aux matières">← Matières</button><h1><small id="hsub"></small><span id="htitle"></span></h1><div class="prog"><b id="pn">0</b><span id="pt"></span></div></div>
@@ -147,7 +147,7 @@ const MATS=[
 let M=MATS[0],CH=M.ch;
 let S={done:{},seen:{},fail:{}};try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.done)S=x}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const unlocked=i=>i==0||!!S.done[CH[i-1].id],seenOf=c=>S.seen[c.id]||(S.seen[c.id]=[]);
+const unlocked=i=>true,nf=n=>String(Math.round(n*10)/10).replace(".",","),best=c=>S.notes&&S.notes[c.id]?S.notes[c.id].best:null,avg=L=>{const v=L.map(best).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null},seenOf=c=>S.seen[c.id]||(S.seen[c.id]=[]);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 let justUnlocked=-1;
@@ -155,26 +155,26 @@ let justUnlocked=-1;
 function mats(){$("#chap").classList.add("hide");$("#home").classList.add("hide");$("#mats").classList.remove("hide");scrollTo(0,0);
  $("#matlist").innerHTML=MATS.map((m,k)=>{const n=m.ch.filter(c=>S.done[c.id]).length,N=m.ch.length;let w="";
   m.ch.forEach((c,i)=>{const a0=i/N*2*Math.PI-Math.PI/2,a1=(i+1)/N*2*Math.PI-Math.PI/2,P=a=>[50+46*Math.cos(a),50+46*Math.sin(a)],[x0,y0]=P(a0),[x1,y1]=P(a1);w+=`<path d="M50 50L${x0} ${y0}A46 46 0 0 1 ${x1} ${y1}Z" fill="${S.done[c.id]?"#fff":"rgba(255,255,255,.35)"}" stroke="${m.couleur}" stroke-width="3"/>`});
-  return `<button class="mat" data-m="${k}" style="--c:${m.couleur}"><svg viewBox="0 0 100 100" aria-hidden="true">${w}<circle cx="50" cy="50" r="16" fill="${m.couleur}"/></svg><span><h2><small>${m.code}</small>${m.titre}</h2><p>${n==N?"Programme validé !":`${n} chapitre${n>1?"s":""} validé${n>1?"s":""} sur ${N}`}</p><div class="bar"><i style="width:${n/N*100}%"></i></div></span></button>`}).join("")}
+  return `<button class="mat" data-m="${k}" style="--c:${m.couleur}"><svg viewBox="0 0 100 100" aria-hidden="true">${w}<circle cx="50" cy="50" r="16" fill="${m.couleur}"/></svg><span><h2><small>${m.code}</small>${m.titre}</h2><p>${n==N?"Programme validé !":`${n} chapitre${n>1?"s":""} à 20/20 sur ${N}`}${avg(m.ch)!=null?` · moyenne <b>${nf(avg(m.ch))}/20</b>`:""}</p><div class="bar"><i style="width:${n/N*100}%"></i></div></span></button>`}).join("")}
 $("#matlist").addEventListener("click",e=>{const b=e.target.closest(".mat");if(!b)return;M=MATS[+b.dataset.m];CH=M.ch;try{localStorage.setItem(KEY+"-mat",M.id)}catch(e){}home()});
 $("#toMats").onclick=()=>mats();
 function home(){$("#chap").classList.add("hide");$("#mats").classList.add("hide");$("#home").classList.remove("hide");scrollTo(0,0);
  $("#hsub").textContent="DCG · "+M.code;$("#htitle").textContent=M.titre;
- const n=CH.filter(c=>S.done[c.id]).length;$("#pn").textContent=n;$("#pt").textContent=n==CH.length?"Programme complet ! Bravo":`chapitres validés sur ${CH.length}`;
+ const n=CH.filter(c=>S.done[c.id]).length;$("#pn").textContent=n;$("#pt").textContent=n==CH.length?"Programme complet ! Bravo":`chapitres à 20/20 sur ${CH.length}${avg(CH)!=null?" · moyenne "+nf(avg(CH))+"/20":""}`;
  let w="";const N=CH.length;
  CH.forEach((c,i)=>{const a0=i/N*2*Math.PI-Math.PI/2,a1=(i+1)/N*2*Math.PI-Math.PI/2,R=192,P=(a,r)=>[200+r*Math.cos(a),200+r*Math.sin(a)];
-  const[x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[tx,ty]=P((a0+a1)/2,124),u=unlocked(i),d=S.done[c.id],now=u&&!d;
+  const[x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[tx,ty]=P((a0+a1)/2,124),u=unlocked(i),d=S.done[c.id],now=i==CH.findIndex(x=>!S.done[x.id]&&best(x)==null);
   w+=`<g class="s${now?" now":""}${i==justUnlocked?" unl":""}" tabindex="0" role="button" data-i="${i}" aria-label="${c.titre}${u?"":" (verrouillé)"}">
   <path d="M200 200L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${u?c.couleur:"#c9ccd8"}" stroke="var(--bg)" stroke-width="6"/>
   <text x="${tx}" y="${ty-6}" text-anchor="middle" font-size="34" fill="#fff">${c.n}</text>
   <text x="${tx}" y="${ty+18}" text-anchor="middle" font-size="${N>7?12.5:N>5?14:16}" fill="#fff">${c.court||c.titre}</text>`;
-  if(!u)w+=`<g transform="translate(${tx-11} ${ty+28})"><rect x="0" y="10" width="22" height="17" rx="4" fill="#fff"/><path d="M5 10V6a6 6 0 0 1 12 0v4" fill="none" stroke="#fff" stroke-width="3"/></g>`;
+  const bn=best(c);if(bn!=null&&!d)w+=`<rect x="${tx-24}" y="${ty+28}" width="48" height="22" rx="11" fill="#fff"/><text x="${tx}" y="${ty+44}" text-anchor="middle" font-size="13" fill="${c.couleur}" style="font-family:Nunito;font-weight:800">${nf(bn)}/20</text>`;
   if(d)w+=`<circle cx="${tx}" cy="${ty+42}" r="14" fill="#fff"/><path d="M${tx-6} ${ty+42}l4 4 8-8" fill="none" stroke="${c.couleur}" stroke-width="3.5" stroke-linecap="round"/>`;
   w+=`</g>`});
  w+=`<circle cx="200" cy="200" r="64" fill="var(--bg)"/><text x="200" y="196" text-anchor="middle" font-size="30" style="fill:var(--ink)">${M.code}</text><text x="200" y="220" text-anchor="middle" font-size="14" style="fill:var(--mut);font-family:Nunito">choisis une part</text>`;
  $("#wheel").innerHTML=w;justUnlocked=-1;
- $("#legend").innerHTML=CH.map((c,i)=>{const u=unlocked(i),d=S.done[c.id];return `<button data-i="${i}"><i style="background:${u?c.couleur:"#c9ccd8"}">${c.n}</i><span>${c.titre}<small>${c.sous}</small><small class="pw"><b>${"★".repeat(c.prio||1)}${"☆".repeat(3-(c.prio||1))}</b> ${c.poids||""}${c.nouveau?' <u>nouveau 2027</u>':""}</small></span><em>${d?"Validé":u?"À faire":"Verrouillé"}</em></button>`}).join("")}
-function pick(i){if(!unlocked(i)){toast(`Termine d'abord « ${CH[i-1].titre} » sans faute pour ouvrir ce chapitre.`);return}openChap(i)}
+ $("#legend").innerHTML=CH.map((c,i)=>{const u=unlocked(i),d=S.done[c.id];return `<button data-i="${i}"><i style="background:${u?c.couleur:"#c9ccd8"}">${c.n}</i><span>${c.titre}<small>${c.sous}</small><small class="pw"><b>${"★".repeat(c.prio||1)}${"☆".repeat(3-(c.prio||1))}</b> ${c.poids||""}${c.nouveau?' <u>nouveau 2027</u>':""}</small></span><em>${d?"20/20 ✓":best(c)!=null?nf(best(c))+"/20":"À faire"}</em></button>`}).join("")}
+function pick(i){openChap(i)}
 $("#wheel").addEventListener("click",e=>{const g=e.target.closest(".s");if(g)pick(+g.dataset.i)});
 $("#wheel").addEventListener("keydown",e=>{const g=e.target.closest(".s");if(g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();pick(+g.dataset.i)}});
 $("#legend").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)});
@@ -187,7 +187,7 @@ function confirmLeave(){Q=null;return true}
 const allSeen=()=>seenOf(C).length>=C.lecons.length;
 function render(){
  $("#s1").textContent=`${seenOf(C).length}/${C.lecons.length} leçons lues`;$("#s2").textContent=M.lab.redac;
- $("#s3").textContent=S.done[C.id]?"validé":allSeen()?`${C.quiz.length} questions`:"verrouillé";
+ $("#s3").textContent=best(C)!=null?`meilleure note ${nf(best(C))}/20`:`${C.quiz.length} questions`;
  document.querySelectorAll("#steps button").forEach(b=>b.classList.toggle("on",b.dataset.s==step));
  const v=$("#view");
  if(step=="cours"){const L=C.lecons[li],sn=seenOf(C);if(!sn.includes(li)){sn.push(li);save()}
@@ -209,7 +209,7 @@ function render(){
   else if(sub=="tombe")sv.innerHTML=`<p style="margin:0 0 4px;color:var(--mut)">Ce que les sujets officiels ont demandé sur ce thème (sessions 2022 à 2026). Poids moyen : <b>${C.poids||"?"}</b>.</p>`+(C.tombe||[]).map(t=>`<div class="tb">${t}</div>`).join("")+`<p style="font-size:13px;color:var(--mut)">Un thème déjà tombé peut revenir sous un autre angle : entraîne-toi sur les annales.</p>`;
   else sv.innerHTML=C.pieges.map(p=>`<div class="pg">${p}</div>`).join("")}
  else quizView()}
-function go(s){if(s=="quiz"&&!allSeen()){toast(`Lis d'abord les ${C.lecons.length} leçons (${seenOf(C).length} lues).`);return}step=s;render();scrollTo(0,0)}
+function go(s){step=s;render();scrollTo(0,0)}
 $("#steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.s)});
 $("#view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.l!=null){li=+b.dataset.l;render();scrollTo(0,0)}
@@ -220,35 +220,36 @@ $("#view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   box.querySelector(".res").textContent=ok==all?"Parfait !":`${ok}/${all} justes, corrige les cases rouges.`;if(ok==all)box.querySelector(".e").classList.remove("hide")}
  else if(b.dataset.q)quizAct(b)});
 /* ---------- QUIZ ---------- */
-function quizView(){const v=$("#view"),f=S.fail[C.id];
+function quizView(){const v=$("#view");
  if(Q&&Q.on)return drawQ();
- if(S.done[C.id]&&!(Q&&Q.again)){v.innerHTML=`<div class="qz big"><div class="n">100 %</div><h3>Chapitre validé</h3><p>Tu peux refaire le quiz pour t'entraîner, ça ne reverrouille rien.</p><div class="nav"><button class="btn ghost" data-q="home">← Retour à la roue</button><button class="btn" data-q="start">Refaire le quiz</button></div></div>`;return}
- if(f&&!f.read){v.innerHTML=`<div class="qz"><h3>Avant de retenter…</h3><div class="rule">Tu t'es trompé(e) sur une notion de la leçon « ${C.lecons[f.l].t} ». Relis-la d'abord : le quiz se rouvrira ensuite.</div><div class="nav"><span></span><button class="btn" data-q="read">Relire la leçon ${f.l+1} →</button></div></div>`;return}
- v.innerHTML=`<div class="qz"><h3>Le quiz du sans-faute</h3><p>${C.quiz.length} questions, dans le désordre. Il faut <b>tout</b> avoir juste pour valider le chapitre et débloquer le suivant.</p><div class="rule">À la première erreur, le quiz s'arrête : tu relis la leçon concernée, puis tu recommences depuis le début.</div><div class="nav"><button class="btn ghost" data-step="redac">← Rédaction</button><button class="btn" data-q="start">C'est parti !</button></div></div>`}
+ const n=S.notes&&S.notes[C.id],h=n&&n.hist?n.hist.slice(-5):[];
+ v.innerHTML=`<div class="qz"><h3>Le quiz noté</h3><p>${C.quiz.length} questions dans le désordre. Tu vas jusqu'au bout même si tu te trompes : la correction s'affiche à chaque question et tu obtiens une <b>note sur 20</b> à la fin.</p><div class="rule">Le chapitre est validé (coche sur la roue) quand tu obtiens <b>20/20</b>. Les autres chapitres restent tous ouverts.</div>${n?`<div class="kv"><b>Meilleure note</b><span>${nf(n.best)}/20</span><b>Dernières notes</b><span>${h.map(x=>nf(x)).join(" · ")}</span></div>`:""}${allSeen()?"":`<p style="font-size:14px;color:var(--mut)">Conseil : tu as lu ${seenOf(C).length} leçon${seenOf(C).length>1?"s":""} sur ${C.lecons.length}. Le quiz est ouvert, mais il porte sur toutes.</p>`}<div class="nav"><button class="btn ghost" data-step="redac">← Rédaction</button><button class="btn" data-q="start">${n?"Refaire le quiz":"C'est parti !"}</button></div></div>`}
 function drawQ(){const q=Q.list[Q.i],v=$("#view");
- v.innerHTML=`<div class="qz"><div class="qbar"><i style="width:${Q.i/Q.list.length*100}%"></i></div><div class="st" style="font-weight:800;color:var(--c)">Question ${Q.i+1} sur ${Q.list.length}</div><h3>${q.q}</h3>
+ v.innerHTML=`<div class="qz"><div class="qbar"><i style="width:${Q.i/Q.list.length*100}%"></i></div><div class="st" style="font-weight:800;color:var(--c)">Question ${Q.i+1} sur ${Q.list.length} · ${Q.ok} juste${Q.ok>1?"s":""}</div><h3>${q.q}</h3>
  <div class="opts">${Q.order.map(x=>`<button data-q="ans" data-x="${x}">${q.o[x]}</button>`).join("")}</div><div id="qe"></div></div>`}
-function startQ(){Q={on:true,i:0,list:shuffle(C.quiz)};Q.order=shuffle(Q.list[0].o.map((_,x)=>x));drawQ()}
+function startQ(){Q={on:true,i:0,ok:0,bad:[],list:shuffle(C.quiz)};Q.order=shuffle(Q.list[0].o.map((_,x)=>x));drawQ()}
 function quizAct(b){const a=b.dataset.q;
  if(a=="start"){startQ();return}if(a=="home"){Q=null;home();return}
- if(a=="read"){const f=S.fail[C.id];li=f.l;step="cours";render();scrollTo(0,0);return}
- if(a=="next"){Q.i++;if(Q.i>=Q.list.length)return win();Q.order=shuffle(Q.list[Q.i].o.map((_,x)=>x));drawQ();return}
+ if(a=="read"){li=+b.dataset.l;step="cours";Q=null;render();scrollTo(0,0);return}
+ if(a=="next"){Q.i++;if(Q.i>=Q.list.length)return finish();Q.order=shuffle(Q.list[Q.i].o.map((_,x)=>x));drawQ();scrollTo(0,0);return}
  if(a=="ans"){const opts=b.parentNode;if(opts.dataset.d)return;opts.dataset.d=1;const q=Q.list[Q.i],x=+b.dataset.x;
   opts.querySelector('[data-x="0"]').classList.add("g");
-  if(x===0){$("#qe").innerHTML=`<div class="ex"><b>Juste !</b> ${q.e}</div><div class="nav"><span></span><button class="btn" data-q="next">${Q.i<Q.list.length-1?"Suivante →":"Terminer →"}</button></div>`}
-  else{b.classList.add("b");if(!S.done[C.id]){S.fail[C.id]={l:q.l,read:false};save()}Q.on=false;
-   $("#qe").innerHTML=`<div class="ex"><b>Raté.</b> La bonne réponse est en vert. ${q.e}</div><div class="rule">Tu avais ${Q.i} bonne${Q.i>1?"s":""} réponse${Q.i>1?"s":""} d'affilée. Relis la leçon « ${C.lecons[q.l].t} », puis recommence le quiz depuis le début.</div><div class="nav"><span></span><button class="btn" data-q="read">Relire la leçon ${q.l+1} →</button></div>`}}}
-function win(){const first=!S.done[C.id];S.done[C.id]=true;delete S.fail[C.id];save();Q=null;
- if(first&&ci<CH.length-1)justUnlocked=ci+1;confetti();
- const nx=CH[ci+1];$("#view").innerHTML=`<div class="qz big"><div class="n">Sans faute !</div><h3>« ${C.titre} » est validé</h3><p>${nx?`Le chapitre « ${nx.titre} » est maintenant débloqué sur la roue.`:`Tu as validé tout le programme de l'${M.code}. Place aux annales en conditions réelles !`}</p><button class="btn" data-q="home">Retour à la roue</button></div>`;render2()}
-function render2(){$("#s3").textContent="validé"}
+  if(x===0)Q.ok++;else{b.classList.add("b");Q.bad.push(q)}
+  $("#qe").innerHTML=`<div class="ex"><b>${x===0?"Juste !":"Raté."}</b> ${x===0?"":"La bonne réponse est en vert. "}${q.e}${x===0?"":` <i>(leçon ${q.l+1} : ${C.lecons[q.l].t})</i>`}</div><div class="nav"><span></span><button class="btn" data-q="next">${Q.i<Q.list.length-1?"Suivante →":"Voir ma note →"}</button></div>`}}
+function finish(){const tot=Q.list.length,note=Math.round(Q.ok/tot*200)/10;S.notes=S.notes||{};const n=S.notes[C.id]||(S.notes[C.id]={best:0,hist:[]});
+ const prev=n.hist.length?n.best:null;n.hist.push(note);if(n.hist.length>20)n.hist.shift();n.best=Math.max(n.best,note);
+ const first=note==20&&!S.done[C.id];if(note==20)S.done[C.id]=true;save();
+ const les=[...new Set(Q.bad.map(q=>q.l))].sort((a,b)=>a-b);Q=null;if(note==20)confetti();
+ const msg=note==20?(first?"Sans faute : le chapitre est validé !":"Encore un sans-faute."):note>=15?"Très bien. Encore un effort pour le 20/20.":note>=10?"La moyenne est là. Relis les leçons ci-dessous puis retente.":"Pas encore. Relis les leçons ci-dessous avant de retenter.";
+ $("#view").innerHTML=`<div class="qz big"><div class="n">${nf(note)}/20</div><h3>${msg}</h3><p>${tot} questions · ${Math.round(note/20*tot)} juste${note/20*tot>1?"s":""}${prev!=null?` · meilleure note avant : ${nf(prev)}/20`:""}</p>${les.length?`<div class="rule">À relire :</div><div class="opts" style="text-align:left">${les.map(l=>`<button data-q="read" data-l="${l}">Leçon ${l+1} · ${C.lecons[l].t}</button>`).join("")}</div>`:""}<div class="nav"><button class="btn ghost" data-q="home">Retour à la roue</button><button class="btn" data-q="start">Refaire le quiz</button></div></div>`;render2()}
+function render2(){$("#s3").textContent=`meilleure note ${nf(best(C))}/20`}
 function confetti(){const c=$("#conf"),cols=CH.map(x=>x.couleur).concat("#ffd43b");let h="";for(let k=0;k<70;k++)h+=`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${Math.random()*.6}s"></i>`;c.innerHTML=h;setTimeout(()=>c.innerHTML="",3200)}
 /* ---------- EXAMEN ---------- */
 $("#openExam").onclick=()=>{$("#modal").innerHTML=`<h2>${M.code} : l'examen et la méthode</h2><h3>Le format</h3><div class="kv">${M.exam.infos.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join("")}</div><h3>Où sont les points (sujets 2022 à 2026)</h3><table class="prio">${[...CH].sort((a,b)=>(b.prio||0)-(a.prio||0)).map(c=>`<tr><td>${"★".repeat(c.prio||1)}</td><td><b>${c.titre}</b><br>${c.poids||""}</td></tr>`).join("")}</table><p style="font-size:13px;color:var(--mut)">Moyennes estimées à partir des barèmes des 5 derniers sujets, ramenées aux chapitres du programme 2027.</p><h3>Programme 2027</h3><ul>${M.exam.prog.map(x=>`<li>${x}</li>`).join("")}</ul><h3>Les règles d'or de la rédaction</h3><ol>${M.exam.plan.map(x=>`<li>${x}</li>`).join("")}</ol><h3>${M.exam.modt}</h3><p>${M.exam.mod}</p><p style="font-size:13px;color:var(--mut)">Fiche de synthèse : vérifie avec ton manuel et les annales officielles.</p><button class="btn" id="cls">Fermer</button>`;$("#ov").classList.remove("hide");$("#cls").focus()};
 $("#ov").addEventListener("click",e=>{if(e.target.id=="ov"||e.target.id=="cls"||e.target.dataset.close)$("#ov").classList.add("hide")});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){$("#ov").classList.add("hide")}});
-$("#reset").onclick=()=>{$("#modal").innerHTML=`<h2>Recommencer ${M.code} ?</h2><p>La roue de « ${M.titre} » sera de nouveau verrouillée et ta progression dans cette matière effacée. Les autres matières ne bougent pas.</p><div class="nav"><button class="btn ghost" data-close="1">Annuler</button><button class="btn" style="--c:#ff4f7b" id="doreset">Oui, recommencer</button></div>`;$("#ov").classList.remove("hide");
- $("#doreset").onclick=()=>{CH.forEach(c=>{delete S.done[c.id];delete S.seen[c.id];delete S.fail[c.id]});save();$("#ov").classList.add("hide");home()}};
+$("#reset").onclick=()=>{$("#modal").innerHTML=`<h2>Recommencer ${M.code} ?</h2><p>Ta progression et tes notes dans « ${M.titre} » seront effacées. Les autres matières ne bougent pas.</p><div class="nav"><button class="btn ghost" data-close="1">Annuler</button><button class="btn" style="--c:#ff4f7b" id="doreset">Oui, recommencer</button></div>`;$("#ov").classList.remove("hide");
+ $("#doreset").onclick=()=>{CH.forEach(c=>{delete S.done[c.id];delete S.seen[c.id];delete S.fail[c.id];if(S.notes)delete S.notes[c.id]});save();$("#ov").classList.add("hide");home()}};
 /* ---------- CALCULATRICE ---------- */
 $("#fab").onclick=()=>{const c=$("#calc"),o=c.classList.toggle("hide");$("#fab").setAttribute("aria-expanded",!o)};
 document.querySelector(".ctab").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll(".ctab button").forEach(x=>x.classList.toggle("on",x==b));$("#sci").classList.toggle("hide",b.dataset.t!="sci");$("#fin").classList.toggle("hide",b.dataset.t!="fin")});
