@@ -89,6 +89,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 abbr.ab{text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:help;text-decoration-color:var(--c,#999)}
 .abtip{position:absolute;z-index:99;max-width:300px;background:#1d1b2c;color:#fff;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}.abtip b{color:#ffd43b;margin-right:4px}
 .lex{background:var(--soft);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}.lex summary{font-weight:800;cursor:pointer;margin-bottom:4px}.lex div{padding:3px 0;border-top:1px dashed var(--line)}
+.doc{margin:12px 0;overflow-x:auto;border:2px solid var(--line);border-radius:14px;background:var(--card)}.doc .cap{font-family:"Baloo 2";font-weight:800;font-size:16px;padding:8px 12px;background:var(--c);color:#fff}
+.doc table{width:100%;border-collapse:collapse;font-size:14.5px}.doc td,.doc th{padding:6px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}.doc th{font-size:13px;color:var(--mut)}.doc td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.doc td.k{font-size:13px;color:var(--mut);min-width:110px}.doc tr.h td{background:var(--soft);font-weight:800;color:var(--c)}.doc tr.t td{font-weight:800;border-top:2px solid var(--ink)}.doc tr.g td{font-weight:800;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink)}.doc tr.s td{font-size:13px;color:var(--mut);padding-left:24px}
+.cls .ci{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px dashed var(--line)}.cls .ci span{flex:1 1 180px}.cls select{flex:1 1 180px;border:2px solid var(--line);border-radius:10px;padding:8px;font:700 15px Nunito;background:var(--card);color:var(--ink);min-height:42px}.cls select.g{border-color:#1fbf7f;background:color-mix(in srgb,#1fbf7f 12%,var(--card))}.cls select.b{border-color:#ff4f7b;background:color-mix(in srgb,#ff4f7b 12%,var(--card))}
 .pg{background:#ffe7ee;color:#6d1030;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}
 </style>
 
@@ -168,6 +172,13 @@ function wrapAbbr(root){const g=GLOSS[M.id];if(!g)return;const re=gre(),tw=docum
 document.addEventListener("click",e=>{const a=e.target.closest("abbr.ab");if(!a)return;e.stopPropagation();document.querySelectorAll(".abtip").forEach(x=>x.remove());const d=document.createElement("div");d.className="abtip";d.innerHTML=`<b>${a.textContent}</b> ${a.title}`;document.body.appendChild(d);const r=a.getBoundingClientRect();d.style.top=(scrollY+r.bottom+6)+"px";d.style.left=Math.max(8,Math.min(innerWidth-d.offsetWidth-8,r.left+scrollX-20))+"px";setTimeout(()=>d.remove(),5000)},true);
 document.addEventListener("scroll",()=>document.querySelectorAll(".abtip").forEach(x=>x.remove()),{passive:true});
 let wrapping=false;new MutationObserver(()=>{if(wrapping)return;wrapping=true;wrapAbbr(document.getElementById("view"));wrapping=false}).observe(document.getElementById("view"),{childList:true,subtree:true});
+function clsBox(L){const k=L.classer;if(!k)return"";
+ return `<div class="box cls"><h4>🧩 À toi : range les montants</h4><p>${k.consigne}</p>${k.items.map((it,i)=>`<div class="ci"><span>${it[0]} <b>${String(it[1]).replace("-","− ")}</b></span><select data-ci="${i}"><option value="">Choisir…</option>${k.opts.map((o,j)=>`<option value="${j}">${o}</option>`).join("")}</select></div>`).join("")}<div class="nav"><span class="cres"></span><button class="btn" data-cls="1">Vérifier</button></div><div class="csum"></div></div>`}
+function clsCheck(box){const k=C.lecons[li].classer;let ok=0;
+ box.querySelectorAll("select").forEach(sel=>{const it=k.items[+sel.dataset.ci],good=sel.value!==""&&+sel.value===it[2];sel.classList.toggle("g",good);sel.classList.toggle("b",!good);if(good)ok++});
+ box.querySelector(".cres").innerHTML=ok==k.items.length?"<b>Parfait, tout est bien rangé !</b>":`<b>${ok}/${k.items.length}</b> bien rangés. Corrige les cases rouges.`;
+ if(ok==k.items.length){const tot={};k.items.forEach(it=>{tot[it[2]]=(tot[it[2]]||0)+it[1]});box.querySelector(".csum").innerHTML=`<div class="doc"><div class="cap">Les totaux par case</div><table>${Object.keys(tot).sort((a,b)=>a-b).map(j=>`<tr><td>${k.opts[j]}</td><td class="n">${tot[j].toLocaleString("fr-FR").replace("-","− ")}</td></tr>`).join("")}</table></div>`}}
+document.getElementById("view").addEventListener("click",e=>{const b=e.target.closest("[data-cls]");if(b)clsCheck(b.closest(".cls"))});
 /* ---------- ROUE ---------- */
 function mats(){$("#chap").classList.add("hide");$("#home").classList.add("hide");$("#mats").classList.remove("hide");scrollTo(0,0);
  $("#matlist").innerHTML=MATS.map((m,k)=>{const n=m.ch.filter(c=>S.done[c.id]).length,N=m.ch.length;let w="";
@@ -212,8 +223,8 @@ function render(){
   $("#s1").textContent=`${sn.length}/${C.lecons.length} leçons lues`;
   v.innerHTML=`${li==0?`<div class="idee">${C.idee}</div>`:""}
   <div class="dots">${C.lecons.map((x,k)=>`<button data-l="${k}" class="${k==li?"cur":sn.includes(k)?"seen":""}" aria-label="Leçon ${k+1} : ${x.t.replace(/"/g,"")}">${k+1}</button>`).join("")}</div>
-  <article class="lec"><div class="st">Leçon ${li+1} sur ${C.lecons.length}</div><h3>${L.t}</h3><p>${L.txt}</p>
-  ${L.f.length?`<div class="box fx"><h4>${M.lab.f}</h4>${L.f.map(x=>`<div>${x}</div>`).join("")}</div>`:""}${lexBox(L)}
+  <article class="lec"><div class="st">Leçon ${li+1} sur ${C.lecons.length}</div><h3>${L.t}</h3><p>${L.txt}</p>${L.doc||""}
+  ${L.f.length?`<div class="box fx"><h4>${M.lab.f}</h4>${L.f.map(x=>`<div>${x}</div>`).join("")}</div>`:""}${lexBox(L)}${clsBox(L)}
   <div class="box cas"><h4>${M.lab.cas}</h4><p class="en">${L.cas.e}</p><ol>${L.cas.c.map(x=>`<li>${x}</li>`).join("")}</ol><div class="mod"><b>${M.lab.mod}</b>${L.cas.m}</div></div>
   <span class="ret">À retenir : ${L.r}</span></article>
   <div class="nav"><button class="btn ghost" data-go="-1" ${li?"":"disabled"}>← Leçon précédente</button><button class="btn" data-go="1">${li<C.lecons.length-1?"Leçon suivante →":"Passer à la rédaction →"}</button></div>`}
