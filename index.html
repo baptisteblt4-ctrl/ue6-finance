@@ -86,6 +86,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 .tb{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}
 .legend span small.pw{color:var(--ink);font-size:13px;margin-top:2px}.legend small.pw b{color:#f59f00;letter-spacing:1px}.legend small.pw u{text-decoration:none;background:#2f9e44;color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px;font-size:12px}
 .prio{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0}.prio td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.prio td:first-child{color:#f59f00;white-space:nowrap}
+abbr.ab{text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:help;text-decoration-color:var(--c,#999)}
+.abtip{position:absolute;z-index:99;max-width:300px;background:#1d1b2c;color:#fff;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}.abtip b{color:#ffd43b;margin-right:4px}
+.lex{background:var(--soft);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}.lex summary{font-weight:800;cursor:pointer;margin-bottom:4px}.lex div{padding:3px 0;border-top:1px dashed var(--line)}
 .pg{background:#ffe7ee;color:#6d1030;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}
 </style>
 
@@ -129,7 +132,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
  <div id="fin" class="fin hide"><label for="ft">Outil</label><select id="ft"></select><div id="ff"></div><div class="r" id="fr"></div></div>
 </div>
 
-<script src="ue6.js"></script><script src="ue2.js"></script><script src="ue3.js"></script>
+<script src="gloss.js"></script><script src="ue6.js"></script><script src="ue2.js"></script><script src="ue3.js"></script>
 <script>{
 const $=s=>document.querySelector(s),KEY="ue6-roue-v1";
 const LAW={f:"Les règles clés",cas:"Cas pratique",mod:"Réponse modèle (syllogisme)",redac:"cas pratiques",trous:"Choisis le bon mot dans chaque case, puis vérifie : ce sont les tournures attendues dans la réponse à un cas pratique."};
@@ -151,6 +154,20 @@ const unlocked=i=>true,nf=n=>String(Math.round(n*10)/10).replace(".",","),best=c
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 let justUnlocked=-1;
+/* ---------- LEXIQUE ---------- */
+const GKEYS={};
+function gre(){const g=GLOSS[M.id]||{};if(!GKEYS[M.id])GKEYS[M.id]=new RegExp("(?<![\\p{L}\\d])("+Object.keys(g).sort((a,b)=>b.length-a.length).join("|")+")(?![\\p{L}\\d])","gu");return GKEYS[M.id]}
+function lexBox(L){const g=GLOSS[M.id]||{},t=[L.t,L.txt,...L.f,L.cas.e,...L.cas.c,L.cas.m].join(" ").replace(/<[^>]+>/g," "),re=gre();re.lastIndex=0;
+ const found=[...new Set([...t.matchAll(re)].map(m=>m[1]))];const sym=L.sym||[];if(!found.length&&!sym.length)return"";
+ return `<details class="box lex" open><summary>🔤 Abréviations et lettres de cette leçon</summary>${sym.map(x=>`<div>${x}</div>`).join("")}${found.map(k=>`<div><b>${k}</b> : ${g[k]}</div>`).join("")}</details>`}
+function wrapAbbr(root){const g=GLOSS[M.id];if(!g)return;const re=gre(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest("button,abbr,select,option,summary,.lex,input,textarea")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),ns=[];
+ while(tw.nextNode())ns.push(tw.currentNode);
+ for(const n of ns){re.lastIndex=0;if(!re.test(n.data))continue;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
+  while((m=re.exec(n.data))){f.append(n.data.slice(last,m.index));const a=document.createElement("abbr");a.className="ab";a.textContent=m[1];a.title=g[m[1]];f.append(a);last=m.index+m[1].length}
+  f.append(n.data.slice(last));n.replaceWith(f)}}
+document.addEventListener("click",e=>{const a=e.target.closest("abbr.ab");if(!a)return;e.stopPropagation();document.querySelectorAll(".abtip").forEach(x=>x.remove());const d=document.createElement("div");d.className="abtip";d.innerHTML=`<b>${a.textContent}</b> ${a.title}`;document.body.appendChild(d);const r=a.getBoundingClientRect();d.style.top=(scrollY+r.bottom+6)+"px";d.style.left=Math.max(8,Math.min(innerWidth-d.offsetWidth-8,r.left+scrollX-20))+"px";setTimeout(()=>d.remove(),5000)},true);
+document.addEventListener("scroll",()=>document.querySelectorAll(".abtip").forEach(x=>x.remove()),{passive:true});
+let wrapping=false;new MutationObserver(()=>{if(wrapping)return;wrapping=true;wrapAbbr(document.getElementById("view"));wrapping=false}).observe(document.getElementById("view"),{childList:true,subtree:true});
 /* ---------- ROUE ---------- */
 function mats(){$("#chap").classList.add("hide");$("#home").classList.add("hide");$("#mats").classList.remove("hide");scrollTo(0,0);
  $("#matlist").innerHTML=MATS.map((m,k)=>{const n=m.ch.filter(c=>S.done[c.id]).length,N=m.ch.length;let w="";
@@ -196,7 +213,7 @@ function render(){
   v.innerHTML=`${li==0?`<div class="idee">${C.idee}</div>`:""}
   <div class="dots">${C.lecons.map((x,k)=>`<button data-l="${k}" class="${k==li?"cur":sn.includes(k)?"seen":""}" aria-label="Leçon ${k+1} : ${x.t.replace(/"/g,"")}">${k+1}</button>`).join("")}</div>
   <article class="lec"><div class="st">Leçon ${li+1} sur ${C.lecons.length}</div><h3>${L.t}</h3><p>${L.txt}</p>
-  ${L.f.length?`<div class="box fx"><h4>${M.lab.f}</h4>${L.f.map(x=>`<div>${x}</div>`).join("")}</div>`:""}
+  ${L.f.length?`<div class="box fx"><h4>${M.lab.f}</h4>${L.f.map(x=>`<div>${x}</div>`).join("")}</div>`:""}${lexBox(L)}
   <div class="box cas"><h4>${M.lab.cas}</h4><p class="en">${L.cas.e}</p><ol>${L.cas.c.map(x=>`<li>${x}</li>`).join("")}</ol><div class="mod"><b>${M.lab.mod}</b>${L.cas.m}</div></div>
   <span class="ret">À retenir : ${L.r}</span></article>
   <div class="nav"><button class="btn ghost" data-go="-1" ${li?"":"disabled"}>← Leçon précédente</button><button class="btn" data-go="1">${li<C.lecons.length-1?"Leçon suivante →":"Passer à la rédaction →"}</button></div>`}
@@ -245,7 +262,7 @@ function finish(){const tot=Q.list.length,note=Math.round(Q.ok/tot*200)/10;S.not
 function render2(){$("#s3").textContent=`meilleure note ${nf(best(C))}/20`}
 function confetti(){const c=$("#conf"),cols=CH.map(x=>x.couleur).concat("#ffd43b");let h="";for(let k=0;k<70;k++)h+=`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${Math.random()*.6}s"></i>`;c.innerHTML=h;setTimeout(()=>c.innerHTML="",3200)}
 /* ---------- EXAMEN ---------- */
-$("#openExam").onclick=()=>{$("#modal").innerHTML=`<h2>${M.code} : l'examen et la méthode</h2><h3>Le format</h3><div class="kv">${M.exam.infos.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join("")}</div><h3>Où sont les points (sujets 2022 à 2026)</h3><table class="prio">${[...CH].sort((a,b)=>(b.prio||0)-(a.prio||0)).map(c=>`<tr><td>${"★".repeat(c.prio||1)}</td><td><b>${c.titre}</b><br>${c.poids||""}</td></tr>`).join("")}</table><p style="font-size:13px;color:var(--mut)">Moyennes estimées à partir des barèmes des 5 derniers sujets, ramenées aux chapitres du programme 2027.</p><h3>Programme 2027</h3><ul>${M.exam.prog.map(x=>`<li>${x}</li>`).join("")}</ul><h3>Les règles d'or de la rédaction</h3><ol>${M.exam.plan.map(x=>`<li>${x}</li>`).join("")}</ol><h3>${M.exam.modt}</h3><p>${M.exam.mod}</p><p style="font-size:13px;color:var(--mut)">Fiche de synthèse : vérifie avec ton manuel et les annales officielles.</p><button class="btn" id="cls">Fermer</button>`;$("#ov").classList.remove("hide");$("#cls").focus()};
+$("#openExam").onclick=()=>{$("#modal").innerHTML=`<h2>${M.code} : l'examen et la méthode</h2><h3>Le format</h3><div class="kv">${M.exam.infos.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join("")}</div><h3>Où sont les points (sujets 2022 à 2026)</h3><table class="prio">${[...CH].sort((a,b)=>(b.prio||0)-(a.prio||0)).map(c=>`<tr><td>${"★".repeat(c.prio||1)}</td><td><b>${c.titre}</b><br>${c.poids||""}</td></tr>`).join("")}</table><p style="font-size:13px;color:var(--mut)">Moyennes estimées à partir des barèmes des 5 derniers sujets, ramenées aux chapitres du programme 2027.</p><h3>Programme 2027</h3><ul>${M.exam.prog.map(x=>`<li>${x}</li>`).join("")}</ul><details><summary style="font-family:'Baloo 2';font-size:20px;font-weight:800;cursor:pointer">🔤 Le lexique des abréviations</summary><div class="kv">${Object.entries(GLOSS[M.id]||{}).sort().map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join("")}</div></details><h3>Les règles d'or de la rédaction</h3><ol>${M.exam.plan.map(x=>`<li>${x}</li>`).join("")}</ol><h3>${M.exam.modt}</h3><p>${M.exam.mod}</p><p style="font-size:13px;color:var(--mut)">Fiche de synthèse : vérifie avec ton manuel et les annales officielles.</p><button class="btn" id="cls">Fermer</button>`;$("#ov").classList.remove("hide");$("#cls").focus()};
 $("#ov").addEventListener("click",e=>{if(e.target.id=="ov"||e.target.id=="cls"||e.target.dataset.close)$("#ov").classList.add("hide")});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){$("#ov").classList.add("hide")}});
 $("#reset").onclick=()=>{$("#modal").innerHTML=`<h2>Recommencer ${M.code} ?</h2><p>Ta progression et tes notes dans « ${M.titre} » seront effacées. Les autres matières ne bougent pas.</p><div class="nav"><button class="btn ghost" data-close="1">Annuler</button><button class="btn" style="--c:#ff4f7b" id="doreset">Oui, recommencer</button></div>`;$("#ov").classList.remove("hide");
